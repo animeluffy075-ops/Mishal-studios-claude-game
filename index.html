@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mishal Studio Island</title>
+<meta name="claude:search" content="Mishal Studio is a 3D open-world island city game for phones and computers. You walk, fly, drive luxury cars, bikes, a helicopter and a plane, play story missions, visit shops, use weapons and an in-game phone, and get chased by police. It is in the style of Indian bike driving games.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#10202e;color:#fff;font:600 14px system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{display:block}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;display:none}
+#hud>*{position:absolute}
+button{font:700 12px system-ui,sans-serif;color:#fff;background:rgba(10,18,30,.55);border:2px solid rgba(255,255,255,.55);border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer}
+button.on{background:#ff9f1c;border-color:#fff;color:#1a1200}
+#stick{left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(10,18,30,.35);border:2px solid rgba(255,255,255,.4);pointer-events:auto}
+#nub{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.8)}
+#fire{right:18px;bottom:96px;width:82px;height:82px;background:rgba(214,40,40,.75);font-size:15px}
+#jump{right:112px;bottom:58px;width:62px;height:62px}
+#fly{right:26px;bottom:192px;width:58px;height:58px}
+#down{right:112px;bottom:130px;width:54px;height:54px;display:none}
+#car{right:94px;bottom:200px;width:62px;height:62px;background:rgba(20,140,90,.8);display:none}
+#slots{left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:4px}
+#slots button{width:52px;height:44px;border-radius:9px;font-size:10px;line-height:1.2;padding:1px}
+#slots svg{width:36px;height:17px;display:block;margin:0 auto;fill:currentColor}
+@media(max-width:700px){#slots{top:118px;bottom:auto;left:auto;right:6px;transform:none;flex-direction:column}}
+#map{left:8px;top:8px;width:104px;height:104px;border-radius:50%;border:2px solid #fff}
+#info{right:8px;top:8px;text-align:right;text-shadow:0 1px 3px #000;line-height:1.5}
+#brand{left:50%;top:8px;transform:translateX(-50%);font:900 italic 15px system-ui,sans-serif;letter-spacing:1px;color:#ffd166;text-shadow:0 2px 3px #000;white-space:nowrap}
+#cross{left:50%;top:50%;width:20px;height:20px;margin:-10px;border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 3px #000}
+#cross.hit{border-color:#ff3030;transform:scale(1.4)}
+#msg{left:50%;top:32%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:5px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:16px;overflow:auto;background:linear-gradient(#123a5c,#e8833a);text-align:center}
+h1{font:900 italic clamp(34px,10vw,64px)/1 system-ui,sans-serif;color:#ffd166;text-shadow:0 4px 0 #7a2e0e}
+#chars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:430px}
+#chars button{border-radius:10px;padding:9px 12px}
+#play{border-radius:30px;padding:14px 54px;font-size:19px;background:#1f9d55;border-color:#fff}
+#play:disabled{opacity:.5}
+#start p{max-width:420px;font-weight:500;line-height:1.5}
+@media(max-height:480px){h1{font-size:34px}h1 br{display:none}#start{gap:8px}#play{padding:10px 48px}}
+#hurt{position:fixed;inset:0;background:radial-gradient(transparent 40%,#e00);opacity:0;pointer-events:none;z-index:1}
+#jailbox{left:50%;top:18%;transform:translateX(-50%);font-size:22px;font-weight:900;color:#ffd166;text-shadow:0 2px 4px #000;white-space:nowrap}
+#gfx{left:8px;top:120px;pointer-events:auto;border-radius:9px;padding:6px 9px;font-size:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hurt"></div>
+<div id="hud">
+  <canvas id="map" width="208" height="208"></canvas>
+  <div id="brand">MISHAL STUDIO</div>
+  <div id="info"></div>
+  <div id="cross"></div>
+  <div id="msg"></div>
+  <div id="jailbox"></div>
+  <button id="gfx">GFX HIGH</button>
+  <div id="stick"><div id="nub"></div></div>
+  <button id="fire">FIRE</button>
+  <button id="jump">JUMP</button>
+  <button id="down">DOWN</button>
+  <button id="fly">FLY</button>
+  <button id="car">DRIVE</button>
+  <div id="slots"></div>
+</div>
+<div id="start">
+  <h1>MISHAL <br>STUDIO</h1>
+  <p>Choose your character</p>
+  <div id="chars"></div>
+  <button id="play" disabled>LOADING…</button>
+  <p>Left stick: move · Drag the screen: look · Turn your phone sideways for the best view.<br>Keyboard: WASD, mouse drag, Space, Shift nitro, F fly, C down, E drive, click or J fire, 1–5 weapons. Hurt people and the police will come.</p>
+</div>
+<script src="assets.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
